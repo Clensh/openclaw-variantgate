@@ -138,6 +138,17 @@ test("a pending request is checked again until the wait is over", async () => {
   assert.equal(await gateWith(client, clock).decide("exec", {}, "s", 40), null);
 });
 
+test("an approved call runs with exactly the arguments the person saw", async () => {
+  const hook = hookFor(
+    settingsOf({ agentKey: "k" }, {}),
+    gateWith(fakeClient([APPROVED]))
+  );
+
+  const result = await hook({ params: { command: "ls" }, toolName: "exec" });
+
+  assert.deepEqual(result, { params: { command: "ls" } });
+});
+
 test("a tool outside the list is never asked about", async () => {
   const hook = hookFor(
     settingsOf({ agentKey: "k" }, {}),

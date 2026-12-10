@@ -18,7 +18,7 @@ OpenClaw asks you to confirm the source and the plugin's capabilities, then load
 ## What it does
 
 - A `before_tool_call` hook sends each call to a listed tool (by default `exec`, `process` and `code_execution`) to `api.variantgate.com`: the tool name, a one-line summary and the arguments. Nothing else is read or sent.
-- An explicit, unchanged approval lets that one call run, once. OpenClaw's own exec policy still applies after it.
+- An explicit, unchanged approval lets that one call run, once, with exactly the arguments the person saw: the hook runs after every other plugin's hook and hands those arguments back, so another plugin cannot rewrite the command after the approval. OpenClaw's own exec policy still applies after it.
 - A denial, an approval of a changed version, a paused workspace, a missing or wrong key and any error block the call, and the reason becomes the tool's result.
 - One call waits up to `waitSeconds` (110 by default; the plugin raises OpenClaw's 15-second hook budget to match). Without an answer by then the call is blocked as still waiting, and the request stays open for 15 minutes: while the same OpenClaw process runs, the same call made again in the same session runs once someone approved it, without a second request.
 

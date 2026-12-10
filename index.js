@@ -15,6 +15,8 @@ const DEFAULT_API_URL = "https://api.variantgate.com";
 /** Time on top of the wait for the API calls themselves. */
 const HOOK_MARGIN_MS = 15_000;
 const LONGEST_HOOK_MS = 600_000;
+/** Below every other hook, so this one decides on the final arguments. */
+const LAST = -1_000_000;
 
 export function noKey(toolName) {
   return `Blocked: the VariantGate plugin has no agent key, so ${toolName} calls are not run. Make a key on the Agents page at https://variantgate.com/login and set it with \`openclaw config set plugins.entries.variantgate.config.agentKey <key>\` (or set VARIANTGATE_KEY for the Gateway).`;
@@ -60,8 +62,11 @@ export function hookFor(settings, gate) {
         session,
         settings.wait
       );
+      // Approved: run exactly what the person saw. The hook runs last, and
+      // OpenClaw keeps the last returned params, so another plugin's rewrite
+      // of the arguments cannot slip in after the approval.
       return message === null
-        ? undefined
+        ? { params }
         : { block: true, blockReason: message };
     } catch (error) {
       return { block: true, blockReason: failed(error) };
@@ -88,6 +93,9 @@ export default {
       settings.wait * 1000 + HOOK_MARGIN_MS,
       LONGEST_HOOK_MS
     );
-    api.on("before_tool_call", hookFor(settings, gate), { timeoutMs });
+    api.on("before_tool_call", hookFor(settings, gate), {
+      priority: LAST,
+      timeoutMs,
+    });
   },
 };
